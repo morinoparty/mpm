@@ -14,8 +14,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  # ワークフローの実行結果を読み、マージ後に deploy_docs.yml を workflow_dispatch する
-  actions: write
+  # ワークフローの実行結果を読む
+  actions: read
 
 jobs:
   merge:
@@ -44,8 +44,22 @@ jobs:
       # semver-major の更新もマージするか (CI がビルドとテストを実際に行うリポジトリだけ true)
       ALLOW_MAJOR: "true"
     steps:
+      # GITHUB_TOKEN ではなく GitHub App のトークンでマージする。App には workflows 権限があるので
+      # .github/workflows を変える PR もマージでき、GITHUB_TOKEN と違ってマージの push で
+      # 既定のブランチの push のワークフロー (docs のデプロイなど) も起動する
+      - name: Create a GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.MORINOPARTY_MERGE_APP_ID }}
+          private-key: ${{ secrets.MORINOPARTY_MERGE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+
       - name: Squash-merge the pull request
-        id: merge
+        env:
+          MERGE_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           set -euo pipefail
 
@@ -76,28 +90,5 @@ jobs:
             exit 0
           fi
 
-          # GITHUB_TOKEN には workflows 権限がないため、.github/workflows を変える PR はマージできない。失敗にせず手動に回す
-          files="$(gh api "repos/${GH_REPO}/pulls/${pr}/files" --paginate --jq '.[].filename')"
-          if grep -q '^\.github/workflows/' <<< "$files"; then
-            echo "::notice::PR #${pr} は .github/workflows を変更するため、GITHUB_TOKEN ではマージできません。手動でマージしてください"
-            exit 0
-          fi
-
-          # --match-head-commit で、CI の成功後に head が進んでいたらマージしない
-          gh pr merge "$pr" --squash --match-head-commit "$HEAD_SHA"
-          echo "pr=${pr}" >> "$GITHUB_OUTPUT"
-
-      # GITHUB_TOKEN のマージでは push のワークフローが起動しないため、docs を変えた PR なら docs をデプロイする
-      - if: steps.merge.outputs.pr != ''
-        name: Deploy docs when the pull request changed them
-        env:
-          PR: ${{ steps.merge.outputs.pr }}
-        run: |
-          set -euo pipefail
-          files="$(gh api "repos/${GH_REPO}/pulls/${PR}/files" --paginate --jq '.[].filename')"
-          if ! grep -q '^docs/' <<< "$files"; then
-            exit 0
-          fi
-          default_branch="$(gh api "repos/${GH_REPO}" --jq .default_branch)"
-          gh workflow run deploy_docs.yml --ref "$default_branch"
-
+          # App のトークンでマージする。--match-head-commit で、CI の成功後に head が進んでいたらマージしない
+          GH_TOKEN="$MERGE_TOKEN" gh pr merge "$pr" --squash --match-head-commit "$HEAD_SHA"
