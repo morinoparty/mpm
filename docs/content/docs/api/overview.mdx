@@ -233,7 +233,7 @@ fun checkOutdatedPlugins() {
 - API呼び出しは失敗する可能性があります。Arrow-ktの`Either`型で結果を返すため、適切にエラーハンドリングを行ってください。
 - プラグインのインストールや更新などの操作は、サーバーのパフォーマンスに影響を与える可能性があります。適切なタイミングで実行してください。
 - 使用例の`Bukkit.getPluginManager()`はPaperでの取得方法です。Velocityでは[Velocityで取得](#velocityで取得)の方法で`MpmAPI`を取得してください。それ以降のAPIの使い方は共通です。
-- HTTP API（[MineAuth連携](/docs/api/http/mineauth)）はPaper専用です。Velocityでは利用できません。
+- HTTP API（[MineAuth連携](/api/http/mineauth)）はPaper専用です。Velocityでは利用できません。
 - `DownloaderRepository.downloadLatest`は非推奨です。リポジトリファイルの`versionMatcher`を無視してプラットフォーム側の最新版を返すため、対象バージョンを解決したうえで`downloadByVersion`を呼び出してください。
 
 ## 詳細なドキュメント

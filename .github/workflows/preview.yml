@@ -163,15 +163,15 @@ jobs:
           java-version: '25'
           cache: 'gradle'
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      # Vite+ (vp)、Node (docs/.node-version)、pnpm (docs/package.json の packageManager) をまとめて入れ、
+      # lockfile を固定したまま docs の依存を install する。vp のバージョンは docs/pnpm-workspace.yaml の catalog から決まる
+      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
         with:
-          node-version: '22'
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v4.0.0
-        name: Install pnpm
-        with:
-          version: 10
-          run_install: false
+          working-directory: docs
+          node-version-file: .node-version # working-directory からの相対パス
+          cache: true # pnpm store を lockfile ごとにキャッシュ
+          run-install: |
+            args: ["--frozen-lockfile"]
 
       - name: Change wrapper permissions
         run: chmod +x ./gradlew
@@ -182,20 +182,15 @@ jobs:
           calculatedSha=$(git rev-parse --short HEAD)
           echo "sha=$calculatedSha" >> $GITHUB_OUTPUT
 
-      - name: Install docs dependencies
-        working-directory: docs
-        run: pnpm i --frozen-lockfile
-
       # サイドバーの Kotlin アイコンから Dokka に遷移できるよう、docs ビルド前に
       # docs/public/dokka へ Dokka を生成しておく（pnpm build が public/ を同梱する）
       - name: Generate Dokka into docs/public/dokka
         run: ./gradlew dokkaGenerate
 
-      - name: Build docs
+      - name: Build docs (Fumadocs + TanStack Start)
         working-directory: docs
         env:
           BASE_PATH: /mpm/${{ steps.vars.outputs.sha }}/docs
-          NEXT_PUBLIC_BASE_PATH: /mpm/${{ steps.vars.outputs.sha }}/docs
         run: pnpm run build
 
       - name: Upload docs artifacts
@@ -302,7 +297,7 @@ jobs:
             --transfers=32 --checkers=32 --stats=5s --stats-one-line -v
 
           # 公開ドメインはディレクトリの URL から index.html を自動で解決しない。
-          # docs のリンクは末尾スラッシュ (trailingSlash: true) なので、各 index.html を
+          # docs のリンクは末尾スラッシュ (TanStack Router の trailingSlash: "always") なので、各 index.html を
           # 末尾スラッシュのキーとしても置き、リンク先や直接開いた URL が 404 にならないようにする
           find ./upload/docs -name index.html -print0 \
             | xargs -0 -P 16 -I {} sh -c '

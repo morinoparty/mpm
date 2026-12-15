@@ -25,8 +25,12 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { z } from "zod/v4";
-import { type PluginInfo, PluginInfoSchema } from "../lib/repository/plugin-info";
-import { type RepositoryLink, RepositoryIndexSchema, RepositoryLinkSchema } from "../lib/repository/repository-index";
+import { type PluginInfo, PluginInfoSchema } from "../src/lib/repository/plugin-info";
+import {
+    type RepositoryLink,
+    RepositoryIndexSchema,
+    RepositoryLinkSchema,
+} from "../src/lib/repository/repository-index";
 
 // 配信オリジン。JSON Schema の `$id` と index.json の `$schema` に埋め込む
 const ORIGIN = "https://mpm.plugin.morino.party";

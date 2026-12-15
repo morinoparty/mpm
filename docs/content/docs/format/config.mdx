@@ -13,8 +13,8 @@ import { Callout } from "fumadocs-ui/components/callout";
 <Callout type="info" title="mpm.jsonとの違い">
 mpmの設定ファイルは用途ごとに2つに分かれています。
 
-- [`mpm.json`](/docs/format/mpm-config) — プロジェクト名・プラグイン依存関係（バージョン管理対象・チーム共有）
-- [`config.json`](/docs/format/config)（このファイル） — リポジトリソース・Webhook・スケジュール（サーバー固有・バージョン管理対象外を推奨）
+- [`mpm.json`](/format/mpm-config) — プロジェクト名・プラグイン依存関係（バージョン管理対象・チーム共有）
+- [`config.json`](/format/config)（このファイル） — リポジトリソース・Webhook・スケジュール（サーバー固有・バージョン管理対象外を推奨）
 
 `config.json` はサーバーごとに異なる可能性のある設定（Webhookトークン、ローカルリポジトリパスなど）を扱うため、
 通常は `.gitignore` に追加して個別管理することをおすすめします。
@@ -106,7 +106,7 @@ your-server/
 
 <Callout type="info" title="自動移行について">
 版数の扱いと起動時の自動移行の詳細は
-[スキーマ版数と自動移行](/docs/format/schema-migration) をご覧ください。
+[スキーマ版数と自動移行](/format/schema-migration) をご覧ください。
 
 なお、かつて存在した `settings.schedule.dryRun` は廃止されました。
 旧形式の `config.json` を読み込むと、自動移行の際にこの項目が取り除かれます。
@@ -147,7 +147,7 @@ your-server/
 
 リモートのリポジトリインデックス（`index.json`）からプラグイン定義を取得します。
 インデックスが子リポジトリへのリンク（`children`）を持つ場合、mpmはそれを再帰的にたどって
-1つのカタログに合成します（詳細は[リポジトリインデックス](/docs/repository/graph)を参照）。
+1つのカタログに合成します（詳細は[リポジトリインデックス](/repository/graph)を参照）。
 
 ```json
 {
@@ -168,10 +168,10 @@ your-server/
 
 <Callout type="info" title="公式リポジトリのURL">
 morinopartyの公式リポジトリは、Paper向けが `https://mpm.plugin.morino.party/paper/index.json`、
-Velocity向けが `https://mpm.plugin.morino.party/velocity/index.json` です（[Velocityで使う](/docs/usage/velocity)）。
+Velocity向けが `https://mpm.plugin.morino.party/velocity/index.json` です（[Velocityで使う](/usage/velocity)）。
 Paper向けのルートは orbit / grid / spark の3チャンネルを束ねており、特定のチャンネルだけを使う場合は
 `https://mpm.plugin.morino.party/paper/channel/<チャンネル>/index.json` を指定します
-（詳細は[リポジトリの概要](/docs/repository)を参照）。
+（詳細は[リポジトリの概要](/repository)を参照）。
 従来のURLは廃止されました。最新のカタログは `https://mpm.plugin.morino.party/paper/index.json` を使用してください。
 </Callout>
 
@@ -233,7 +233,7 @@ mpm全体の動作設定を定義します。
 | `githubToken` | GitHub APIの認証トークン（レート制限回避用） | `null` |
 | `webhook` | Discord Webhook通知の設定（後述） | デフォルト値 |
 | `schedule` | スケジュール自動更新の設定（後述） | デフォルト値 |
-| `backup` | サーバー[バックアップ](/docs/commands/backup)の設定（後述） | デフォルト値 |
+| `backup` | サーバー[バックアップ](/commands/backup)の設定（後述） | デフォルト値 |
 | `cache` | HTTPメタデータキャッシュの設定（後述） | デフォルト値 |
 
 <Callout type="warn" title="未使用の予約フィールド">
@@ -335,7 +335,7 @@ cron式を使用して、プラグインの自動更新をスケジュール実�
 また `/mpm lock` でロックされたプラグインは、バージョン指定の種類に関わらず更新されず、
 「更新があるがロック中のためスキップした」旨がログに報告されます。
 
-詳しくは [プラグインの更新](/docs/usage/update) をご覧ください。
+詳しくは [プラグインの更新](/usage/update) をご覧ください。
 </Callout>
 
 <Callout type="info" title="タイムゾーン">
@@ -375,7 +375,7 @@ cron式の時刻はサーバーのJVMデフォルトタイムゾーンに基づ�
 
 <Callout type="info" title="キャッシュされないもの">
 キャッシュ対象はメタデータのみです。プラグインのJARファイルはキャッシュされません。
-現在のキャッシュ状況の確認や手動削除は [`mpm cache`](/docs/commands/cache) コマンドで行えます。
+現在のキャッシュ状況の確認や手動削除は [`mpm cache`](/commands/cache) コマンドで行えます。
 </Callout>
 
 #### 🔔 webhook（Discord Webhook通知）
@@ -441,7 +441,7 @@ cron式の時刻はサーバーのJVMデフォルトタイムゾーンに基づ�
 </Callout>
 
 <Callout type="warn" title="outdated 通知には schedule の有効化が必要です">
-`outdated` の通知は、[スケジュール自動更新](/docs/usage/update)による定期チェック
+`outdated` の通知は、[スケジュール自動更新](/usage/update)による定期チェック
 （起動時チェックとcron実行）でのみ送信されます。
 `settings.schedule.enabled` が `false` のままでは送信されません。
 
@@ -652,8 +652,8 @@ mpmは設定を保存するとき、デフォルト値のままの項目も省�
 
 ## 関連ファイル
 
-- [mpm.json](/docs/format/mpm-config) - プロジェクト設定ファイル（プラグイン依存関係）
-- [repository](/docs/repository/file) - リポジトリファイルの形式
-- [metadata/*.yaml](/docs/format/managed) - 個別プラグインの詳細情報
-- [キャッシュコマンド](/docs/commands/cache) - `settings.cache` で設定したキャッシュの確認・削除
-- [スキーマ版数と自動移行](/docs/format/schema-migration) - schemaVersionと起動時の自動移行
+- [mpm.json](/format/mpm-config) - プロジェクト設定ファイル（プラグイン依存関係）
+- [repository](/repository/file) - リポジトリファイルの形式
+- [metadata/*.yaml](/format/managed) - 個別プラグインの詳細情報
+- [キャッシュコマンド](/commands/cache) - `settings.cache` で設定したキャッシュの確認・削除
+- [スキーマ版数と自動移行](/format/schema-migration) - schemaVersionと起動時の自動移行

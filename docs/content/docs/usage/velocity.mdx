@@ -9,7 +9,7 @@ mpmはPaperサーバーだけでなく、Velocityプロキシでも動作しま�
 プロキシ側のプラグインも、Paperと同じリポジトリファイルベースのワークフローで管理できます。
 
 このページでは、Velocity版のmpmを導入する手順と、Paper版との違いについて説明します。
-基本的な使い方は[はじめに](/docs/usage/getting-started)と共通です。
+基本的な使い方は[はじめに](/usage/getting-started)と共通です。
 
 ## 📦 導入
 
@@ -51,7 +51,7 @@ your-proxy/
 ```
 
 ファイルの構成と形式はPaper版と同じです。
-各ファイルの詳細は[プラグイン設定 (config.json)](/docs/format/config)と[プロジェクト設定 (mpm.json)](/docs/format/mpm-config)を参照してください。
+各ファイルの詳細は[プラグイン設定 (config.json)](/format/config)と[プロジェクト設定 (mpm.json)](/format/mpm-config)を参照してください。
 
 <Callout type="warn" title="Paperサーバーとは別に管理する">
 Velocityのプラグインは、`plugin.yml`の名前ではなく`velocity-plugin.json`のプラグインID（小文字）で識別されます。
@@ -100,7 +100,7 @@ Paperでは、mpmのパーミッションはOPに自動で付与されます。
 ### パーミッションノード
 
 パーミッションノードはPaper版と同じものを使います。
-ノードとサブコマンドの対応は[コマンド一覧](/docs/commands)の「Velocityでのコマンド」の表を参照してください。
+ノードとサブコマンドの対応は[コマンド一覧](/commands)の「Velocityでのコマンド」の表を参照してください。
 
 <Callout type="info" title="親ノードの扱い">
 Velocityにはパーミッションの親子関係を登録する仕組みがありません。
@@ -175,7 +175,7 @@ Paper向けのインデックスとは別に、Velocityで動作するプラグ�
 ```
 
 `settings`など、ここに記載していない項目はPaper版と同じです。
-リモートソースの詳細は[プラグイン設定 (config.json)](/docs/format/config)を参照してください。
+リモートソースの詳細は[プラグイン設定 (config.json)](/format/config)を参照してください。
 
 <Callout type="warn" title="Paper向けのインデックスを指定しない">
 Velocityで`/paper/index.json`を指定すると、Paper向けのJARを取得しようとしてインストールに失敗します。
@@ -223,6 +223,6 @@ Paper向けとVelocity向けの記述子を両方持つJARは、どちらのプ�
 
 ### MineAuth連携は利用できない
 
-[MineAuth連携](/docs/api/http/mineauth)によるHTTP APIは、Paper専用の機能です。
+[MineAuth連携](/api/http/mineauth)によるHTTP APIは、Paper専用の機能です。
 MineAuthはPaperプラグインのため、Velocity版のmpmではHTTP APIは提供されず、`mpm.api`系のパーミッションも使われません。
-プロキシのプラグインを外部から操作する場合は、`/mpmv`コマンドか、他のVelocityプラグインから[公開API](/docs/api/overview#velocityで取得)を利用してください。
+プロキシのプラグインを外部から操作する場合は、`/mpmv`コマンドか、他のVelocityプラグインから[公開API](/api/overview#velocityで取得)を利用してください。

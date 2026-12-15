@@ -128,11 +128,9 @@ bin/
 
 **/.wrangler
 
-# Docs (fumadocs/next.js)
+# Docs (Fumadocs + TanStack Start)。docs/.gitignore も参照
 docs/.source
-docs/.next
 docs/out
-docs/next-env.d.ts
 # Dokkaで生成されるKotlin APIリファレンス（CI/ローカルビルドで自動生成）
 docs/public/dokka
 
