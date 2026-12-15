@@ -76,11 +76,10 @@ jobs:
             exit 0
           fi
 
-          # 「ブランチを最新にする」必須ルールで base より古い PR はマージできないので、Dependabot に rebase を頼む
-          state="$(gh api "repos/${GH_REPO}/pulls/${pr}" --jq .mergeable_state)"
-          if [ "$state" = "behind" ]; then
-            gh pr comment "$pr" --body "@dependabot rebase"
-            echo "::notice::PR #${pr} は base より古いため、rebase を依頼しました"
+          # GITHUB_TOKEN には workflows 権限がないため、.github/workflows を変える PR はマージできない。失敗にせず手動に回す
+          files="$(gh api "repos/${GH_REPO}/pulls/${pr}/files" --paginate --jq '.[].filename')"
+          if grep -q '^\.github/workflows/' <<< "$files"; then
+            echo "::notice::PR #${pr} は .github/workflows を変更するため、GITHUB_TOKEN ではマージできません。手動でマージしてください"
             exit 0
           fi
 
@@ -102,15 +101,3 @@ jobs:
           default_branch="$(gh api "repos/${GH_REPO}" --jq .default_branch)"
           gh workflow run deploy_docs.yml --ref "$default_branch"
 
-      # 次の Dependabot の PR がマージされずに残らないよう、base より古くなった PR を 1 件 rebase させる
-      - if: steps.merge.outputs.pr != ''
-        name: Ask Dependabot to rebase the next pull request
-        run: |
-          set -euo pipefail
-          for pr in $(gh pr list --author app/dependabot --state open --json number --jq 'sort_by(.number) | .[].number'); do
-            if [ "$(gh api "repos/${GH_REPO}/pulls/${pr}" --jq .mergeable_state)" = "behind" ]; then
-              gh pr comment "$pr" --body "@dependabot rebase"
-              echo "Asked Dependabot to rebase PR #${pr}"
-              break
-            fi
-          done
