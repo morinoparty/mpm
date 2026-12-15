@@ -27,8 +27,9 @@ jobs:
       && github.event.workflow_run.actor.login == 'dependabot[bot]'
       && github.event.workflow_run.head_repository.full_name == github.repository
     concurrency:
-      # マージを 1 件ずつ行う (base が進んだ直後に別の PR をマージしないため)
-      group: dependabot-auto-merge
+      # 同じ commit に対する判定だけを 1 件ずつ行う。リポジトリ全体で 1 つのグループにすると、
+      # 待機中の実行は最新の 1 件しか残らず、ほかの PR のマージが取り消されてしまう
+      group: dependabot-auto-merge-${{ github.event.workflow_run.head_sha }}
       cancel-in-progress: false
     defaults:
       run:
