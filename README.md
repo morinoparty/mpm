@@ -27,7 +27,7 @@ mpm is a comprehensive plugin management system for Minecraft servers and Veloci
 
 The Velocity build uses the `/mpmv` root command so it does not shadow `/mpm` on backend servers.
 Velocity has no OP, so grant permissions with a permission plugin such as LuckPerms (e.g. `/lpv group admin permission set mpm.command true`).
-See the [Velocity guide](https://mpm.plugin.morino.party/docs/usage/velocity) for details.
+See the [Velocity guide](https://mpm.plugin.morino.party/usage/velocity) for details.
 
 ## Build & Development
 

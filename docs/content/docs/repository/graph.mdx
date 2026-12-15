@@ -43,7 +43,7 @@ mpmはルートのインデックスからリンクを再帰的にたどり、�
 - **schemaVersion**: インデックス形式の版数。現在は `1`
 - **name**: リポジトリの表示名（任意、ログ用）
 - **generated**: 生成時刻（任意、デバッグ用）
-- **plugins**: プラグイン名 → [リポジトリファイル](/docs/repository/file)のマップ。
+- **plugins**: プラグイン名 → [リポジトリファイル](/repository/file)のマップ。
   キーと `id` は一致していなければなりません
 - **children**: 子リポジトリへのリンクの配列（任意）
 
@@ -73,7 +73,7 @@ mpmはルートのインデックスからリンクを再帰的にたどり、�
 
 ## 🔍 解決の仕組み
 
-mpmは `config.json` の[リモートソース](/docs/format/config#リモートソース)ごとに次の手順でカタログを組み立てます。
+mpmは `config.json` の[リモートソース](/format/config#リモートソース)ごとに次の手順でカタログを組み立てます。
 
 1. `url` のインデックス（ルート、深さ0）を取得する
 2. `children` を幅優先でたどり、**深さ5まで**のインデックスを取得する
@@ -158,6 +158,6 @@ graph TD
 
 ## 関連ドキュメント
 
-- [リポジトリの概要](/docs/repository) - リポジトリ全体の構成
-- [リポジトリファイル](/docs/repository/file) - `plugins` に書く各プラグイン定義の仕様
-- [プラグイン設定 (config.json)](/docs/format/config) - リモートソースの設定方法
+- [リポジトリの概要](/repository) - リポジトリ全体の構成
+- [リポジトリファイル](/repository/file) - `plugins` に書く各プラグイン定義の仕様
+- [プラグイン設定 (config.json)](/format/config) - リモートソースの設定方法

@@ -191,7 +191,7 @@ JARの差し替えのみが行われるため、変更を反映するにはサ�
 
 ### 固定したバージョンは更新の対象外になります
 
-`mpm rollback` と [`mpm pin`](/docs/format/mpm-config) は、いずれも `mpm.json` のバージョン指定を固定（`Fixed`）に書き換えます。
+`mpm rollback` と [`mpm pin`](/format/mpm-config) は、いずれも `mpm.json` のバージョン指定を固定（`Fixed`）に書き換えます。
 
 固定されたプラグインは、`mpm update` やスケジュール自動更新の比較対象が「リポジトリ上の最新バージョン」ではなく
 「`mpm.json` に固定されたバージョン」になります。そのため、切り戻したり固定したりしたバージョンが
@@ -228,7 +228,7 @@ JARの差し替えのみが行われるため、変更を反映するにはサ�
 - 削除されたJARは、`mpm.json` に記録が残っていても一覧に現れません
 - 走査は `plugins/` 直下のみを対象とするため、`plugins/mpm/local/` に置いたJARは対象外です
 - `plugin.yml` / `paper-plugin.yml` を読み取れないJARと、mpm自身のJARは除外されます
-  （mpm自身は `mpm init` の時点で管理対象として登録されます。詳しくは [mpm自身の更新](/docs/usage/update) を参照してください）
+  （mpm自身は `mpm init` の時点で管理対象として登録されます。詳しくは [mpm自身の更新](/usage/update) を参照してください）
 - 管理中のプラグインのメタデータに記録されたJARファイル名と一致するJARも、管理済みとして除外されます
   （`mpm.json` の管理名とJAR内のプラグイン名が食い違っていても、管理外と誤判定されません）
 
@@ -354,10 +354,10 @@ mv plugins/YourPlugin.jar plugins/mpm/local/
 
 ## 関連ドキュメント
 
-- [情報・操作コマンド](/docs/commands/plugin-management/operations) - プラグインの情報表示・ローディング
-- [リポジトリ管理コマンド](/docs/commands/repo) - リポジトリファイルの作成・管理
-- [バックアップコマンド](/docs/commands/backup) - プラグインのバックアップ・リストア
-- [キャッシュコマンド](/docs/commands/cache) - メタデータキャッシュの確認・削除
-- [依存関係コマンド](/docs/commands/dependency) - プラグインの依存関係解析
-- [はじめに](/docs/usage/getting-started) - 基本的な使い方
-- [プラグインを管理する](/docs/usage/install) - 詳細なワークフロー
+- [情報・操作コマンド](/commands/plugin-management/operations) - プラグインの情報表示・ローディング
+- [リポジトリ管理コマンド](/commands/repo) - リポジトリファイルの作成・管理
+- [バックアップコマンド](/commands/backup) - プラグインのバックアップ・リストア
+- [キャッシュコマンド](/commands/cache) - メタデータキャッシュの確認・削除
+- [依存関係コマンド](/commands/dependency) - プラグインの依存関係解析
+- [はじめに](/usage/getting-started) - 基本的な使い方
+- [プラグインを管理する](/usage/install) - 詳細なワークフロー

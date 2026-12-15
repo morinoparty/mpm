@@ -234,7 +234,7 @@ Hangar（PaperMC公式プラグインリポジトリ）からプラグインを�
 **⚠️ downloadUrl は現在どの実装からも読まれません。** 値を設定してもダウンロードの挙動は変わりません。
 将来実装する場合、リポジトリ定義に由来する任意のURLへ無検証でリクエストすることになるため、
 ホストのallowlistなどの検証を必ず伴わせてください。子リポジトリでは第三者が値を供給しうるためです。
-なお、mpmは子リポジトリ（[リポジトリインデックス](/docs/repository/graph)の `children` 経由で
+なお、mpmは子リポジトリ（[リポジトリインデックス](/repository/graph)の `children` 経由で
 たどったリポジトリ）から受け取った定義の `downloadUrl` と `fileNameTemplate` を読み込み時に落とすので、
 第三者のリポジトリデータからこれらのフィールドが有効になることはありません。
 :::
@@ -494,8 +494,8 @@ plugins/mpm/repository/QuickShop.json
 
 ## 関連ドキュメント
 
-- [リポジトリインデックス](/docs/repository/graph) - リモートリポジトリの配信形式と子リポジトリへのリンク
-- [プラグインを管理する](/docs/usage/install) - 基本的な使い方
-- [はじめに](/docs/usage/getting-started) - クイックスタートガイド
-- [ライフサイクル管理コマンド](/docs/commands/plugin-management/lifecycle) - コマンドリファレンス
-- [リポジトリ管理コマンド](/docs/commands/repo) - リポジトリコマンドリファレンス
+- [リポジトリインデックス](/repository/graph) - リモートリポジトリの配信形式と子リポジトリへのリンク
+- [プラグインを管理する](/usage/install) - 基本的な使い方
+- [はじめに](/usage/getting-started) - クイックスタートガイド
+- [ライフサイクル管理コマンド](/commands/plugin-management/lifecycle) - コマンドリファレンス
+- [リポジトリ管理コマンド](/commands/repo) - リポジトリコマンドリファレンス

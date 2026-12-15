@@ -18,12 +18,12 @@ mpmのバージョンが上がって設定ファイルの構造が変わった�
 
 | ファイル | 記述場所 |
 |---------|---------|
-| [`mpm.json`](/docs/format/mpm-config) | トップレベルの `schemaVersion` |
-| [`config.json`](/docs/format/config) | トップレベルの `schemaVersion` |
-| [`metadata/*.yaml`](/docs/format/managed) | トップレベルの `schemaVersion` |
+| [`mpm.json`](/format/mpm-config) | トップレベルの `schemaVersion` |
+| [`config.json`](/format/config) | トップレベルの `schemaVersion` |
+| [`metadata/*.yaml`](/format/managed) | トップレベルの `schemaVersion` |
 
 <Callout type="info" title="mpm-lock.yaml は対象外">
-[`mpm-lock.yaml`](/docs/format/mpm-lock) は `mpm.json` とメタデータから
+[`mpm-lock.yaml`](/format/mpm-lock) は `mpm.json` とメタデータから
 いつでも再生成できるファイルのため、`schemaVersion` を持たず、自動移行の対象にもなりません。
 </Callout>
 
@@ -168,14 +168,14 @@ mpmはデフォルト設定で起動を続行します。
 
 <Callout type="info" title="schedule.dryRun の廃止について">
 `settings.schedule.dryRun` は、スケジュール自動更新を「チェックのみ」で動かすための設定でした。
-現在は [自動更新の対象がバージョン指定によって決まる](/docs/usage/update) ようになったため、この設定は廃止されました。
+現在は [自動更新の対象がバージョン指定によって決まる](/usage/update) ようになったため、この設定は廃止されました。
 
 なお、`/mpm update --dry-run` などのコマンドの `--dry-run` オプションは今までどおり利用できます。
 </Callout>
 
 ## 関連ドキュメント
 
-- [mpm.json](/docs/format/mpm-config) - プロジェクト設定ファイル
-- [config.json](/docs/format/config) - mpm本体の設定ファイル
-- [metadata/*.yaml](/docs/format/managed) - 個別プラグインの詳細情報
-- [プラグインの更新](/docs/usage/update) - スケジュール自動更新の動作
+- [mpm.json](/format/mpm-config) - プロジェクト設定ファイル
+- [config.json](/format/config) - mpm本体の設定ファイル
+- [metadata/*.yaml](/format/managed) - 個別プラグインの詳細情報
+- [プラグインの更新](/usage/update) - スケジュール自動更新の動作
