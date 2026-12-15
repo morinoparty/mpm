@@ -1,23 +1,115 @@
+# Dependabot の PR を、CI のワークフローがその head commit ですべて成功したあとに squash マージする。
+#
+# 以前は pull_request_target で gh pr merge --auto を使っていたが、GitHub は public リポジトリで
+# pull_request_target を既定で制限しており、毎回 startup_failure になっていた。
+# そこで workflow_run で CI の完了を受け取り、gh pr merge --squash --match-head-commit で直接マージする。
+# workflow_run は既定のブランチにあるこのファイルで動き、PR のコードは checkout も実行もしない。
 name: Dependabot auto-merge
-on: pull_request_target
+
+on:
+  workflow_run:
+    workflows: ["Check pull request", "preview.yml", "test"]
+    types: [completed]
 
 permissions:
-  pull-requests: write
   contents: write
+  pull-requests: write
+  # ワークフローの実行結果を読み、マージ後に deploy_docs.yml を workflow_dispatch する
+  actions: write
 
 jobs:
-  dependabot:
+  merge:
     runs-on: ubuntu-latest
-    if: ${{ github.actor == 'dependabot[bot]' }}
+    timeout-minutes: 5
+    if: >-
+      github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.actor.login == 'dependabot[bot]'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+    concurrency:
+      # マージを 1 件ずつ行う (base が進んだ直後に別の PR をマージしないため)
+      group: dependabot-auto-merge
+      cancel-in-progress: false
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      # この head commit ですべて success になっている必要があるワークフローのファイル名
+      REQUIRED_WORKFLOWS: check_pull_request.yml preview.yml test.yml
+      # semver-major の更新もマージするか (CI がビルドとテストを実際に行うリポジトリだけ true)
+      ALLOW_MAJOR: "true"
     steps:
-      - name: Dependabot metadata
-        id: metadata
-        uses: dependabot/fetch-metadata@v3.1.0
-        with:
-          github-token: '${{ secrets.GITHUB_TOKEN }}'
-          
-      - name: Enable auto-merge for Dependabot PRs
-        run: gh pr merge --auto --merge "$PR_URL"
+      - name: Squash-merge the pull request
+        id: merge
+        run: |
+          set -euo pipefail
+
+          # この commit を head に持つ、Dependabot が作った open な PR を探す
+          pr="$(gh api "repos/${GH_REPO}/commits/${HEAD_SHA}/pulls" \
+            --jq "[.[] | select(.state == \"open\" and .user.login == \"dependabot[bot]\" and .head.ref == \"${HEAD_BRANCH}\" and .head.sha == \"${HEAD_SHA}\")][0].number // empty")"
+          if [ -z "$pr" ]; then
+            echo "::notice::${HEAD_SHA::8} を head に持つ open な Dependabot の PR がないため、マージしません"
+            exit 0
+          fi
+
+          # 必要なワークフローの、この commit での最新の実行がすべて success であること
+          for wf in $REQUIRED_WORKFLOWS; do
+            conclusion="$(gh api "repos/${GH_REPO}/actions/workflows/${wf}/runs?head_sha=${HEAD_SHA}&event=pull_request&per_page=1" \
+              --jq '.workflow_runs[0].conclusion // "missing"')"
+            echo "${wf}: ${conclusion}"
+            if [ "$conclusion" != "success" ]; then
+              echo "::notice::${wf} が success ではないため、PR #${pr} はまだマージしません"
+              exit 0
+            fi
+          done
+
+          # Dependabot のコミットメッセージにある update-type で semver-major を判定する
+          # (dependabot/fetch-metadata は pull_request イベントでしか使えないため、同じ情報を直接読む)
+          message="$(gh api "repos/${GH_REPO}/commits/${HEAD_SHA}" --jq .commit.message)"
+          if [ "$ALLOW_MAJOR" != "true" ] && grep -q 'update-type: version-update:semver-major' <<< "$message"; then
+            echo "::notice::PR #${pr} は semver-major の更新のため、手動でレビューしてください"
+            exit 0
+          fi
+
+          # 「ブランチを最新にする」必須ルールで base より古い PR はマージできないので、Dependabot に rebase を頼む
+          state="$(gh api "repos/${GH_REPO}/pulls/${pr}" --jq .mergeable_state)"
+          if [ "$state" = "behind" ]; then
+            gh pr comment "$pr" --body "@dependabot rebase"
+            echo "::notice::PR #${pr} は base より古いため、rebase を依頼しました"
+            exit 0
+          fi
+
+          # --match-head-commit で、CI の成功後に head が進んでいたらマージしない
+          gh pr merge "$pr" --squash --match-head-commit "$HEAD_SHA"
+          echo "pr=${pr}" >> "$GITHUB_OUTPUT"
+
+      # GITHUB_TOKEN のマージでは push のワークフローが起動しないため、docs を変えた PR なら docs をデプロイする
+      - if: steps.merge.outputs.pr != ''
+        name: Deploy docs when the pull request changed them
         env:
-          PR_URL: ${{github.event.pull_request.html_url}}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ steps.merge.outputs.pr }}
+        run: |
+          set -euo pipefail
+          files="$(gh api "repos/${GH_REPO}/pulls/${PR}/files" --paginate --jq '.[].filename')"
+          if ! grep -q '^docs/' <<< "$files"; then
+            exit 0
+          fi
+          default_branch="$(gh api "repos/${GH_REPO}" --jq .default_branch)"
+          gh workflow run deploy_docs.yml --ref "$default_branch"
+
+      # 次の Dependabot の PR がマージされずに残らないよう、base より古くなった PR を 1 件 rebase させる
+      - if: steps.merge.outputs.pr != ''
+        name: Ask Dependabot to rebase the next pull request
+        run: |
+          set -euo pipefail
+          for pr in $(gh pr list --author app/dependabot --state open --json number --jq 'sort_by(.number) | .[].number'); do
+            if [ "$(gh api "repos/${GH_REPO}/pulls/${pr}" --jq .mergeable_state)" = "behind" ]; then
+              gh pr comment "$pr" --body "@dependabot rebase"
+              echo "Asked Dependabot to rebase PR #${pr}"
+              break
+            fi
+          done
