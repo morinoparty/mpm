@@ -162,9 +162,37 @@ const buildNode = (config: NodeConfig): string[] => {
     return Object.keys(plugins);
 };
 
+type JsonSchema = Record<string, unknown>;
+
+/** 定義の先頭に id・title・description を置く */
+const withId = (id: string, { title, description, ...rest }: JsonSchema): JsonSchema => ({
+    id,
+    ...(title === undefined ? {} : { title }),
+    ...(description === undefined ? {} : { description }),
+    ...rest,
+});
+
+/**
+ * 公開しているスキーマの形 (ルートにオブジェクトの定義を置き、各定義に id を付ける) にそろえる
+ * zod 4 は meta の id を持つスキーマを $defs に移し、ルートを $ref にする。エディターや他のリポジトリが参照するため、形を変えない
+ */
+const toPublishedShape = ({ $schema, $ref, $defs, ...rest }: JsonSchema): JsonSchema => {
+    const defs = Object.fromEntries(
+        Object.entries(($defs ?? {}) as Record<string, JsonSchema>).map(([id, def]) => [id, withId(id, def)]),
+    );
+    const prefix = "#/$defs/";
+    const rootId = typeof $ref === "string" && $ref.startsWith(prefix) ? $ref.slice(prefix.length) : undefined;
+    if (rootId === undefined || !(rootId in defs)) return { $schema, $ref, ...rest, $defs: defs };
+
+    const { [rootId]: root, ...others } = defs;
+    // ルートの定義を自分自身から参照している場合は、$defs にも残す
+    const keep = JSON.stringify(others).includes(`"${prefix}${rootId}"`) ? defs : others;
+    return { $schema, ...root, ...(Object.keys(keep).length > 0 ? { $defs: keep } : {}), ...rest };
+};
+
 /** JSON Schema を `$id` 付きで書き出す */
 const writeSchema = (schema: z.ZodType, relativePath: string, version: string) => {
-    const jsonSchema = z.toJSONSchema(schema, { target: "draft-2020-12" });
+    const jsonSchema = toPublishedShape(z.toJSONSchema(schema, { target: "draft-2020-12" }) as JsonSchema);
     write(join(schemaDir, relativePath), {
         ...jsonSchema,
         $id: `${ORIGIN}/schema/${relativePath}`,
