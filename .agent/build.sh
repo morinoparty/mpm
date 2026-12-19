@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # プロンプトファイルを結合して複数の .clinerules ファイルを生成するスクリプト
 
+# ファイルの結合順が実行環境のロケールで変わらないように固定する
+export LC_ALL=C
+
 RULES_DIR=".agent/rules"
 OUTPUT_FILES="AGENTS.md CLAUDE.md"
 
