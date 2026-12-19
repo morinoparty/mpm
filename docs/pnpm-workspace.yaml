@@ -7,8 +7,8 @@ onlyBuiltDependencies:
 
 # Vite+ のバージョンはここで一元管理する
 catalog:
-    vite: npm:@voidzero-dev/vite-plus-core@8.4.0
-    vite-plus: 1.9.0
+    vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+    vite-plus: 1.10.0
 
 overrides:
     # 依存が参照する vite も Vite+ のコアに揃え、vite が二重に入らないようにする
@@ -24,16 +24,20 @@ peerDependencyRules:
     allowedVersions:
         vite: "*"
 
+# 公開から 3 日 (4320 分) たっていない版は、推移的依存も含めて lockfile に入れない
+# Dependabot も同じ 3 日の条件で依存を解決するため、より新しい版が lockfile にあると docs の更新がすべて失敗する
+minimumReleaseAge: 4320
+
 # 公開直後の Vite+ を入れられるよう、pnpm の公開待ち期間から除外する
 # catalog の版を上げるときは、ここの版番号も合わせて更新する
 minimumReleaseAgeExclude:
-    - "@voidzero-dev/vite-plus-core@8.4.0"
-    - "@voidzero-dev/vite-plus-darwin-arm64@1.9.0"
-    - "@voidzero-dev/vite-plus-darwin-x64@1.9.0"
-    - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.9.0"
-    - "@voidzero-dev/vite-plus-linux-arm64-musl@1.9.0"
-    - "@voidzero-dev/vite-plus-linux-x64-gnu@1.9.0"
-    - "@voidzero-dev/vite-plus-linux-x64-musl@1.9.0"
-    - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.9.0"
-    - "@voidzero-dev/vite-plus-win32-x64-msvc@1.9.0"
-    - vite-plus@1.9.0
+    - "@voidzero-dev/vite-plus-core@8.4.2000"
+    - "@voidzero-dev/vite-plus-darwin-arm64@1.10.0"
+    - "@voidzero-dev/vite-plus-darwin-x64@1.10.0"
+    - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.10.0"
+    - "@voidzero-dev/vite-plus-linux-arm64-musl@1.10.0"
+    - "@voidzero-dev/vite-plus-linux-x64-gnu@1.10.0"
+    - "@voidzero-dev/vite-plus-linux-x64-musl@1.10.0"
+    - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.10.0"
+    - "@voidzero-dev/vite-plus-win32-x64-msvc@1.10.0"
+    - vite-plus@1.10.0
