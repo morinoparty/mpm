@@ -1,0 +1,12 @@
+{
+  "$schema": "https://mpm.plugin.morino.party/schema/plugin-info/v1.json",
+  "id": "EndBiomeFixer",
+  "source": "https://github.com/NoahvdAa/EndBiomeFixer",
+  "repositories": [
+    {
+      "type": "github",
+      "id": "NoahvdAa/EndBiomeFixer",
+      "fileNameRegex": "EndBiomeFixer-.*\\.jar$"
+    }
+  ]
+}

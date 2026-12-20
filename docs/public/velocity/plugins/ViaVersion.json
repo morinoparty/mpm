@@ -1,0 +1,13 @@
+{
+  "$schema": "https://mpm.plugin.morino.party/schema/plugin-info/v1.json",
+  "id": "ViaVersion",
+  "license": "GPL-3.0-or-later",
+  "website": "https://modrinth.com/plugin/viaversion",
+  "source": "https://github.com/ViaVersion/ViaVersion",
+  "repositories": [
+    {
+      "type": "modrinth",
+      "id": "P1OZGk5p"
+    }
+  ]
+}

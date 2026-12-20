@@ -1,0 +1,13 @@
+{
+  "$schema": "https://mpm.plugin.morino.party/schema/plugin-info/v1.json",
+  "id": "WorldEditSUI",
+  "license": "GPL-3.0-only",
+  "website": "https://modrinth.com/plugin/worldeditsui",
+  "source": "https://github.com/kennytv/WorldEditSUI",
+  "repositories": [
+    {
+      "type": "modrinth",
+      "id": "RvHjV3hS"
+    }
+  ]
+}

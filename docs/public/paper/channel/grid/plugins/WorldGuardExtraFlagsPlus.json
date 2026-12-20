@@ -1,0 +1,18 @@
+{
+  "$schema": "https://mpm.plugin.morino.party/schema/plugin-info/v1.json",
+  "id": "WorldGuardExtraFlagsPlus",
+  "license": "MIT",
+  "website": "https://hangar.papermc.io/tins/WorldGuardExtraFlagsPlus",
+  "source": "https://github.com/tins-dev/WorldGuardExtraFlagsPlus",
+  "repositories": [
+    {
+      "type": "hangar",
+      "id": "tins/WorldGuardExtraFlagsPlus"
+    },
+    {
+      "type": "spigotmc",
+      "id": "129946",
+      "versionModifier": "(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)"
+    }
+  ]
+}

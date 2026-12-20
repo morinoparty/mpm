@@ -3,6 +3,17 @@
   "schemaVersion": 1,
   "name": "morinoparty-paper-grid",
   "plugins": {
+    "AFKPlusPAPI": {
+      "id": "AFKPlusPAPI",
+      "source": "https://github.com/Dart2112/AFKPlusPAPI",
+      "license": "Apache-2.0",
+      "repositories": [
+        {
+          "type": "github",
+          "id": "Dart2112/AFKPlusPAPI"
+        }
+      ]
+    },
     "AntiRaidFarm": {
       "id": "AntiRaidFarm",
       "website": "https://modrinth.com/plugin/antiraidfarm",
@@ -31,6 +42,17 @@
             "versionMatcher": "-DEV",
             "versionModifier": "(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)-DEV-\\d+"
           }
+        }
+      ]
+    },
+    "BetterCommandSpy": {
+      "id": "BetterCommandSpy",
+      "website": "https://www.spigotmc.org/resources/bettercommandspy.84030/",
+      "source": "https://github.com/ArcanePlugins/BetterCommandSpy",
+      "repositories": [
+        {
+          "type": "spigotmc",
+          "id": "84030"
         }
       ]
     },
@@ -66,6 +88,17 @@
         {
           "type": "modrinth",
           "id": "oFhgZ1sL"
+        }
+      ]
+    },
+    "EndBiomeFixer": {
+      "id": "EndBiomeFixer",
+      "source": "https://github.com/NoahvdAa/EndBiomeFixer",
+      "repositories": [
+        {
+          "type": "github",
+          "id": "NoahvdAa/EndBiomeFixer",
+          "fileNameRegex": "EndBiomeFixer-.*\\.jar$"
         }
       ]
     },
@@ -190,12 +223,34 @@
         }
       ]
     },
+    "NoticeAntiAutoFish": {
+      "id": "NoticeAntiAutoFish",
+      "source": "https://github.com/Nlkomaru/AntiAutoFish-remake",
+      "repositories": [
+        {
+          "type": "github",
+          "id": "Nlkomaru/AntiAutoFish-remake",
+          "fileNameRegex": "NoticeAntiAutoFish_.*\\.jar$"
+        }
+      ]
+    },
     "OreAnnouncer": {
       "id": "OreAnnouncer",
       "repositories": [
         {
           "type": "spigotmc",
           "id": "33464"
+        }
+      ]
+    },
+    "ParticleHats": {
+      "id": "ParticleHats",
+      "website": "https://www.spigotmc.org/resources/particlehats.1007/",
+      "source": "https://github.com/MediusEcho/ParticleHats",
+      "repositories": [
+        {
+          "type": "spigotmc",
+          "id": "1007"
         }
       ]
     },
@@ -379,6 +434,23 @@
         }
       ]
     },
+    "WorldGuardExtraFlagsPlus": {
+      "id": "WorldGuardExtraFlagsPlus",
+      "website": "https://hangar.papermc.io/tins/WorldGuardExtraFlagsPlus",
+      "source": "https://github.com/tins-dev/WorldGuardExtraFlagsPlus",
+      "license": "MIT",
+      "repositories": [
+        {
+          "type": "hangar",
+          "id": "tins/WorldGuardExtraFlagsPlus"
+        },
+        {
+          "type": "spigotmc",
+          "id": "129946",
+          "versionModifier": "(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)"
+        }
+      ]
+    },
     "mpm": {
       "id": "mpm",
       "website": "https://mpm.plugin.morino.party",
@@ -389,6 +461,41 @@
           "type": "github",
           "id": "morinoparty/mpm",
           "fileNameRegex": "mpm_.*\\.jar$"
+        }
+      ]
+    },
+    "packetevents": {
+      "id": "packetevents",
+      "website": "https://modrinth.com/plugin/packetevents",
+      "source": "https://github.com/retrooper/packetevents",
+      "license": "GPL-3.0-only",
+      "repositories": [
+        {
+          "type": "modrinth",
+          "id": "HYKaKraK",
+          "versionModifier": "(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)"
+        }
+      ]
+    },
+    "qsaddon-discordsrv": {
+      "id": "qsaddon-discordsrv",
+      "source": "https://github.com/QuickShop-Community/QuickShop-Hikari",
+      "repositories": [
+        {
+          "type": "github",
+          "id": "QuickShop-Community/QuickShop-Hikari",
+          "fileNameRegex": "Addon-DiscordSRV-.*\\.jar$"
+        }
+      ]
+    },
+    "qssuite-limited": {
+      "id": "qssuite-limited",
+      "source": "https://github.com/QuickShop-Community/QuickShop-Hikari",
+      "repositories": [
+        {
+          "type": "github",
+          "id": "QuickShop-Community/QuickShop-Hikari",
+          "fileNameRegex": "Addon-Limited-.*\\.jar$"
         }
       ]
     },

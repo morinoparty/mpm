@@ -162,6 +162,18 @@
         }
       ]
     },
+    "ViaVersion": {
+      "id": "ViaVersion",
+      "website": "https://modrinth.com/plugin/viaversion",
+      "source": "https://github.com/ViaVersion/ViaVersion",
+      "license": "GPL-3.0-or-later",
+      "repositories": [
+        {
+          "type": "modrinth",
+          "id": "P1OZGk5p"
+        }
+      ]
+    },
     "mpm": {
       "id": "mpm",
       "website": "https://mpm.plugin.morino.party",
@@ -172,6 +184,20 @@
           "type": "github",
           "id": "morinoparty/mpm",
           "fileNameRegex": "mpm-velocity_.*\\.jar"
+        }
+      ]
+    },
+    "packetevents": {
+      "id": "packetevents",
+      "website": "https://modrinth.com/plugin/packetevents",
+      "source": "https://github.com/retrooper/packetevents",
+      "license": "GPL-3.0-only",
+      "repositories": [
+        {
+          "type": "modrinth",
+          "id": "HYKaKraK",
+          "fileNameRegex": "packetevents-velocity-\\d+\\.\\d+\\.\\d+\\.jar",
+          "versionModifier": "(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)"
         }
       ]
     }
