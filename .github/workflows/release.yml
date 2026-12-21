@@ -39,7 +39,7 @@ jobs:
         with:
           report_paths: '**/build/test-results/test/TEST-*.xml'
 
-      - uses: release-drafter/release-drafter@v7
+      - uses: release-drafter/release-drafter@v8
         id: release-drafter
         if: always()
         with:
