@@ -20,7 +20,7 @@ commonsIo = "2.22.0"
 mockk = "1.14.13"
 kaml = "0.77.1"
 ktlint = "15.0.1"
-arrow = "2.3.0.1"
+arrow = "2.4.0"
 cronUtils = "9.2.1"
 allure = "2.35.6"
 
