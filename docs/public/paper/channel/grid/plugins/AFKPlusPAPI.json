@@ -1,0 +1,12 @@
+{
+  "$schema": "https://mpm.plugin.morino.party/schema/plugin-info/v1.json",
+  "id": "AFKPlusPAPI",
+  "license": "Apache-2.0",
+  "source": "https://github.com/Dart2112/AFKPlusPAPI",
+  "repositories": [
+    {
+      "type": "github",
+      "id": "Dart2112/AFKPlusPAPI"
+    }
+  ]
+}

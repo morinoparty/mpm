@@ -1,0 +1,12 @@
+{
+  "$schema": "https://mpm.plugin.morino.party/schema/plugin-info/v1.json",
+  "id": "BetterCommandSpy",
+  "website": "https://www.spigotmc.org/resources/bettercommandspy.84030/",
+  "source": "https://github.com/ArcanePlugins/BetterCommandSpy",
+  "repositories": [
+    {
+      "type": "spigotmc",
+      "id": "84030"
+    }
+  ]
+}

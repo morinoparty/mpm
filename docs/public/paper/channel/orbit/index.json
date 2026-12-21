@@ -145,6 +145,18 @@
         }
       ]
     },
+    "ViaVersion": {
+      "id": "ViaVersion",
+      "website": "https://modrinth.com/plugin/viaversion",
+      "source": "https://github.com/ViaVersion/ViaVersion",
+      "license": "GPL-3.0-or-later",
+      "repositories": [
+        {
+          "type": "modrinth",
+          "id": "P1OZGk5p"
+        }
+      ]
+    },
     "WanderingTrades": {
       "id": "WanderingTrades",
       "website": "https://modrinth.com/plugin/wanderingtrades",
@@ -153,6 +165,18 @@
         {
           "type": "modrinth",
           "id": "ZfddU72x"
+        }
+      ]
+    },
+    "WorldEditSUI": {
+      "id": "WorldEditSUI",
+      "website": "https://modrinth.com/plugin/worldeditsui",
+      "source": "https://github.com/kennytv/WorldEditSUI",
+      "license": "GPL-3.0-only",
+      "repositories": [
+        {
+          "type": "modrinth",
+          "id": "RvHjV3hS"
         }
       ]
     }

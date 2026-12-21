@@ -1,0 +1,12 @@
+{
+  "$schema": "https://mpm.plugin.morino.party/schema/plugin-info/v1.json",
+  "id": "qsaddon-discordsrv",
+  "source": "https://github.com/QuickShop-Community/QuickShop-Hikari",
+  "repositories": [
+    {
+      "type": "github",
+      "id": "QuickShop-Community/QuickShop-Hikari",
+      "fileNameRegex": "Addon-DiscordSRV-.*\\.jar$"
+    }
+  ]
+}

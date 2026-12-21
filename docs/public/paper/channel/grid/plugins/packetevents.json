@@ -1,0 +1,14 @@
+{
+  "$schema": "https://mpm.plugin.morino.party/schema/plugin-info/v1.json",
+  "id": "packetevents",
+  "license": "GPL-3.0-only",
+  "website": "https://modrinth.com/plugin/packetevents",
+  "source": "https://github.com/retrooper/packetevents",
+  "repositories": [
+    {
+      "type": "modrinth",
+      "id": "HYKaKraK",
+      "versionModifier": "(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)"
+    }
+  ]
+}

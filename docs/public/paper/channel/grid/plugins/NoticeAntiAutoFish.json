@@ -1,0 +1,12 @@
+{
+  "$schema": "https://mpm.plugin.morino.party/schema/plugin-info/v1.json",
+  "id": "NoticeAntiAutoFish",
+  "source": "https://github.com/Nlkomaru/AntiAutoFish-remake",
+  "repositories": [
+    {
+      "type": "github",
+      "id": "Nlkomaru/AntiAutoFish-remake",
+      "fileNameRegex": "NoticeAntiAutoFish_.*\\.jar$"
+    }
+  ]
+}

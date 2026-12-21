@@ -1,0 +1,12 @@
+{
+  "$schema": "https://mpm.plugin.morino.party/schema/plugin-info/v1.json",
+  "id": "ParticleHats",
+  "website": "https://www.spigotmc.org/resources/particlehats.1007/",
+  "source": "https://github.com/MediusEcho/ParticleHats",
+  "repositories": [
+    {
+      "type": "spigotmc",
+      "id": "1007"
+    }
+  ]
+}
