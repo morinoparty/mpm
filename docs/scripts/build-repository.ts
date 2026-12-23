@@ -50,7 +50,7 @@ const schemaDir = join(publicDir, "schema");
 interface NodeConfig {
     // public/ からの相対ディレクトリ（例: "paper/channel/grid"）
     path: string;
-    // index.json の name フィールド（ログ・デバッグ用）
+    // index.json の name フィールド。`mpm:grid` のように、定義の出どころとして表示される
     name: string;
     // children.json より前に置く、スクリプト側で決まる子リンク（ルートのチャンネルなど）
     builtinChildren?: RepositoryLink[];
@@ -206,7 +206,7 @@ const main = () => {
     // 同名定義は祖先側（先に並べたチャンネル）が勝つため、重複すると後ろのチャンネルの定義が黙って隠れてしまう
     const owner = new Map<string, string>();
     for (const channel of PAPER_CHANNELS) {
-        const names = buildNode({ path: `paper/channel/${channel}`, name: `morinoparty-paper-${channel}` });
+        const names = buildNode({ path: `paper/channel/${channel}`, name: `mpm:${channel}` });
         for (const name of names) {
             const existing = owner.get(name);
             if (existing) fail(`${name} が ${existing} と ${channel} の両方に定義されています`);
@@ -217,14 +217,14 @@ const main = () => {
     // ---- 2. Paper のルートを生成する（チャンネル -> 外部リポジトリの順に子として並べる） ----
     buildNode({
         path: "paper",
-        name: "morinoparty-paper",
+        name: "mpm",
         builtinChildren: PAPER_CHANNELS.map((channel) => ({
             index: `${ORIGIN}/paper/channel/${channel}/index.json`,
         })),
     });
 
     // ---- 3. Velocity のカタログを生成する ----
-    buildNode({ path: "velocity", name: "morinoparty-velocity" });
+    buildNode({ path: "velocity", name: "mpm:velocity" });
 
     // ---- 4. JSON Schema を静的ファイルとして書き出す ----
     // 各プラグインJSONの `$schema` が参照する。plugin-info.json は最新版のエイリアス

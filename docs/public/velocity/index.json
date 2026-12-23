@@ -1,7 +1,7 @@
 {
   "$schema": "https://mpm.plugin.morino.party/schema/repository-index/v1.json",
   "schemaVersion": 1,
-  "name": "morinoparty-velocity",
+  "name": "mpm:velocity",
   "plugins": {
     "CarbonChat": {
       "id": "CarbonChat",
