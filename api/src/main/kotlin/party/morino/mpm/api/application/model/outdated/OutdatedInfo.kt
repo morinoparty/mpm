@@ -35,7 +35,12 @@ data class OutdatedInfo(
     // 固定バージョンならその固定値、latest / tag: なら [latestVersion] と同じ。
     // `mpm update` が実際に揃える先はこちらで、[needsUpdate] もこの値との比較で判定する。
     // 省略時は [latestVersion] と同じ値になる。
-    val targetVersion: String = latestVersion
+    val targetVersion: String = latestVersion,
+    // mpm.json に書かれているバージョン指定（例: "latest"、"sync:QuickShop-Hikari"、"5.4.102"）
+    //
+    // 更新が無いとき、latest に追従した結果なのか、固定した版がたまたま最新なのかは、
+    // バージョンの比較だけでは区別できないため、指定そのものを持たせる。
+    val versionRequirement: String? = null
 ) {
     /**
      * 上流の最新が更新先と異なるか（＝固定バージョンが上流に置いていかれているか）

@@ -34,6 +34,7 @@ import party.morino.mpm.api.domain.plugin.model.PluginName
 import party.morino.mpm.api.domain.plugin.model.PluginSpec
 import party.morino.mpm.api.domain.plugin.model.VersionDetail
 import party.morino.mpm.api.domain.plugin.model.VersionSpecifier
+import party.morino.mpm.api.domain.plugin.model.VersionSpecifierParser
 import party.morino.mpm.api.domain.plugin.scan.InstalledJarScanner
 import party.morino.mpm.api.domain.plugin.scan.model.InstalledJar
 import party.morino.mpm.api.domain.plugin.service.PluginMetadataManager
@@ -355,7 +356,8 @@ class PluginInfoServiceImpl :
             currentVersion = currentVersion,
             latestVersion = latestVersionName,
             targetVersion = targetVersionName,
-            needsUpdate = needsUpdate
+            needsUpdate = needsUpdate,
+            versionRequirement = versionSpecifier?.let(VersionSpecifierParser::toVersionString)
         ).right()
     }
 

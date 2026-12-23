@@ -71,14 +71,15 @@ interface PluginUpdateService {
      * 2. jar差し替え前にサーバーバックアップを自動作成する（失敗しても処理は継続する）
      * 3. ダウンロードとハッシュ整合性検証を行い、jarを差し替える
      * 4. メタデータを更新し、履歴エントリを追記する
-     * 5. mpm.json のバージョン指定を VersionSpecifier.Fixed に書き換える
+     * 5. mpm.json のバージョン指定を書き換える（具体的なバージョンなら Fixed、`latest` なら Latest）
      * 6. このプラグインに `sync:` で追従している子プラグインを、同じバージョンへ連動更新する
      * 7. mpm-lock.yaml を実インストール状態へ再生成する
      *
+     * 切り替え先が既に入っているバージョンなら、2〜4 を行わずに指定だけを書き換える（[force] のときは入れ直す）。
      * `sync:` 指定のプラグインは他プラグインへの追従が目的のため、切り替えを拒否する。
      *
      * @param name プラグイン名
-     * @param version 切り替え先バージョン（raw / normalized のどちらでも解決を試みる）
+     * @param version 切り替え先バージョン（raw / normalized のどちらでも解決を試みる）。`latest` なら最新にして追従に戻す
      * @param force trueの場合、ロック済み・必須依存不足でも強制的に切り替える
      * @param skipIntegrity trueの場合、整合性検証の不一致を無視して続行する
      * @return 切り替え結果（oldVersion/newVersion を含む）
