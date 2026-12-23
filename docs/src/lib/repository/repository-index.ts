@@ -46,7 +46,7 @@ export const RepositoryIndexSchema = z
         $schema: z.string().optional(),
         // インデックス形式の版数。破壊的変更時に上げる
         schemaVersion: z.literal(1),
-        // リポジトリの表示名（任意、ログ・デバッグ用）
+        // リポジトリの表示名（任意）。`mpm:grid` のような `<配信元>:<名前>` の形で、定義の出どころを示す
         name: z.string().optional(),
         // 生成時刻（任意、デバッグ用）
         generated: z.string().optional(),

@@ -21,7 +21,7 @@ mpmはルートのインデックスからリンクを再帰的にたどり、�
 {
     "$schema": "https://mpm.plugin.morino.party/schema/repository-index/v1.json",
     "schemaVersion": 1,
-    "name": "morinoparty",
+    "name": "moripa:utils",
     "generated": "2026-09-22T00:00:00.000Z",
     "plugins": {
         "LuckPerms": {
@@ -41,7 +41,8 @@ mpmはルートのインデックスからリンクを再帰的にたどり、�
 ### フィールド
 
 - **schemaVersion**: インデックス形式の版数。現在は `1`
-- **name**: リポジトリの表示名（任意、ログ用）
+- **name**: リポジトリの表示名（任意）。`mpm:grid` や `moripa:utils` のように `<配信元>:<名前>` の形で書くと、
+  Kodama などのツールがプラグインの出どころとして表示します
 - **generated**: 生成時刻（任意、デバッグ用）
 - **plugins**: プラグイン名 → [リポジトリファイル](/repository/file)のマップ。
   キーと `id` は一致していなければなりません
