@@ -622,7 +622,7 @@ class PluginUpdateServiceImpl :
             // 未来のスキーマ版数で書かれたファイルは読み込みに成功してしまうため、ここを通さないと
             // 中止が確定している切り替えのために、起きるはずのない更新を他プラグインへ通知してしまう
             // （Webhookの外部通知は取り消せない）。
-            // さらに mpm.json の保存が必ず拒否されるため、末尾の rewriteSpecToFixed だけが失敗し
+            // さらに mpm.json の保存が必ず拒否されるため、末尾の rewriteSpec だけが失敗し
             // 「jarとメタデータは新バージョン、mpm.json は旧指定」という中間状態が確定的に残る。
             // update(name) / add / remove / uninstall / lock / unlock と同じ位置・同じ理屈で中止する。
             pluginMetadataManager.ensureMetadataReplaceable(pluginName).onLeft {
@@ -644,34 +644,45 @@ class PluginUpdateServiceImpl :
 
             // 対象バージョンをリポジトリ上の実バージョン名（raw）へ解決する。
             // ダウンロード前に解決しておくことで、jar差し替えより前に不正なバージョン指定を弾ける
+            val followLatest = VersionSpecifierParser.parse(requestedVersion) is VersionSpecifier.Latest
             val resolvedVersion =
-                resolveSwitchTargetVersion(pluginName, metadata, requestedVersion).getOrElse {
-                    return it.left()
+                if (followLatest) {
+                    resolveLatestVersion(pluginName)
+                } else {
+                    resolveSwitchTargetVersion(pluginName, metadata, requestedVersion)
+                }.getOrElse { return it.left() }
+
+            // 入っているバージョンのまま指定だけを変える場合（固定 ⇔ latest の切り替え）は、jarを入れ直さない
+            if (force || resolvedVersion != currentVersion) {
+                // 切り替えをキャンセル可能にするためイベントを発火する（update(name)と同じ扱い）
+                val switchAllowed =
+                    eventDispatcher.firePluginUpdate(
+                        installedPlugin = InstalledPlugin(pluginName),
+                        beforeVersion = VersionSpecifier.Fixed(currentVersion),
+                        targetVersion = VersionSpecifier.Fixed(resolvedVersion)
+                    )
+                if (!switchAllowed) {
+                    return MpmError.PluginError.OperationCancelled(pluginName, action).left()
                 }
 
-            // 切り替えをキャンセル可能にするためイベントを発火する（update(name)と同じ扱い）
-            val switchAllowed =
-                eventDispatcher.firePluginUpdate(
-                    installedPlugin = InstalledPlugin(pluginName),
-                    beforeVersion = VersionSpecifier.Fixed(currentVersion),
-                    targetVersion = VersionSpecifier.Fixed(resolvedVersion)
-                )
-            if (!switchAllowed) {
-                return MpmError.PluginError.OperationCancelled(pluginName, action).left()
+                // ダウンロード → 整合性検証 → jar差し替え → メタデータ更新 → 履歴追記
+                // 失敗時は型付きエラーをそのまま返す（上流障害は503、メタデータ保存失敗は500など）
+                installPluginWithVersion(
+                    pluginName = pluginName,
+                    expectedVersion = resolvedVersion,
+                    force = force,
+                    skipIntegrity = skipIntegrity,
+                    action = action
+                ).getOrElse { return it.left() }
             }
 
-            // ダウンロード → 整合性検証 → jar差し替え → メタデータ更新 → 履歴追記
-            // 失敗時は型付きエラーをそのまま返す（上流障害は503、メタデータ保存失敗は500など）
-            installPluginWithVersion(
-                pluginName = pluginName,
-                expectedVersion = resolvedVersion,
-                force = force,
-                skipIntegrity = skipIntegrity,
-                action = action
+            // 具体的なバージョンならFixedへ書き換え、次回のmpm updateで巻き戻らないようにする。
+            // latest なら追従の指定に戻し、次回のmpm updateから更新の対象にする
+            rewriteSpec(
+                name,
+                if (followLatest) VersionSpecifier.Latest else VersionSpecifier.Fixed(resolvedVersion),
+                resolvedVersion
             ).getOrElse { return it.left() }
-
-            // mpm.jsonのバージョン指定をFixedへ書き換え、次回のmpm updateで巻き戻らないようにする
-            rewriteSpecToFixed(name, resolvedVersion).getOrElse { return it.left() }
 
             // sync: で追従している子プラグインを親の新バージョンへ揃える（update(name)と同じ連動更新）。
             // 親だけを切り替えると、アドオンと本体のバージョンが食い違ったまま残ってしまうため。
@@ -768,24 +779,48 @@ class PluginUpdateServiceImpl :
     }
 
     /**
-     * mpm.jsonのバージョン指定を固定バージョンへ書き換えて保存する
+     * リポジトリが今提供している最新の実バージョン名（raw）を解決する
+     *
+     * @param pluginName プラグイン名
+     * @return 最新の実バージョン名
+     */
+    private suspend fun resolveLatestVersion(pluginName: String): Either<MpmError, String> {
+        val repository =
+            repositoryManager.getRepositoryFile(pluginName)?.repositories?.firstOrNull()
+                ?: return MpmError.PluginError.RepositoryNotFound(pluginName).left()
+        val urlData =
+            createUrlData(repository.type, repository.repositoryId)
+                ?: return MpmError.PluginError.UnsupportedRepository(repository.type).left()
+        return try {
+            ChannelVersionResolver.resolveLatest(downloaderRepository, urlData, repository).version.right()
+        } catch (e: Exception) {
+            MpmError.PluginError
+                .UpstreamUnavailable(pluginName, "最新バージョンの取得に失敗しました: ${e.message}")
+                .left()
+        }
+    }
+
+    /**
+     * mpm.jsonのバージョン指定を書き換えて保存する
      *
      * mpm.jsonはファイル全体を上書き保存するため、ダウンロード前に読み込んだスナップショットを
      * 使うと、その間に実行された `mpm add` / `mpm remove` の結果を消してしまう。
      * それを避けるため、保存直前に読み直したプロジェクトに対して書き換えを行う。
      *
      * @param name プラグイン名
-     * @param version 固定するバージョン
+     * @param requirement 新しいバージョン指定
+     * @param version 実際に入っているバージョン（エラーメッセージ用）
      * @return 成功時はUnit
      */
-    private suspend fun rewriteSpecToFixed(
+    private suspend fun rewriteSpec(
         name: PluginName,
+        requirement: VersionSpecifier,
         version: String
     ): Either<MpmError, Unit> {
         // 保存直前に最新のmpm.jsonを読み直す（他コマンドによる変更を巻き戻さないため）
         val project = projectRepository.findOrError().getOrElse { return it.left() }
 
-        val newSpec = PluginSpec.Managed(name, VersionSpecifier.Fixed(version))
+        val newSpec = PluginSpec.Managed(name, requirement)
         val updatedProject = project.updatePlugin(name, newSpec).getOrElse { return it.left() }
 
         // 保存に失敗した場合、jarとメタデータは既に新バージョンへ差し替わっているため、
@@ -2106,7 +2141,7 @@ class PluginUpdateServiceImpl :
      * メタデータはファイル全体を上書き保存するため、ダウンロード開始前に読み込んだスナップショットを
      * そのまま保存すると、数十秒かかるダウンロードの最中に実行された `mpm lock` / `mpm unlock` の
      * 結果を消してしまう（HTTPは200を返したのにロックされていない状態になる）。
-     * mpm.jsonに対して [rewriteSpecToFixed] が採っているのと同じ方針で、保存直前に読み直す。
+     * mpm.jsonに対して [rewriteSpec] が採っているのと同じ方針で、保存直前に読み直す。
      * バージョンやダウンロード情報は本処理が確定させた値が正しいため、マージ対象は設定のみとする。
      *
      * 読み直しと保存の間に別経路が割り込まないよう、必ず
